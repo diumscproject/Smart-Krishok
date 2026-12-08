@@ -12,7 +12,6 @@ ThemeData buildTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: kGreen, brightness: Brightness.light);
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontSizeFactor: 1.08),
     appBarTheme: AppBarTheme(
       backgroundColor: kGreen,
       foregroundColor: Colors.white,
