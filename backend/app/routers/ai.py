@@ -88,7 +88,7 @@ def _resolve_farmer(db: Session, caller: Optional[User], farmer_id: Optional[int
 def _diagnosis_out(db, remedy, farmer, confidence, diagnosis_id=None):
     prods = remedy_products(db, remedy, farmer)
     note = None
-    if not remedy.is_healthy and farmer is not None and not prods:
+    if not remedy.is_healthy and farmer is not None and not any(p["dealers"] for p in prods):
         note = "No approved treating product is currently in stock at an authorized dealer in your zone."
     return {"diagnosis_id": diagnosis_id, "disease_code": remedy.disease_code, "display_name": remedy.display_name,
             "crop": remedy.crop, "is_healthy": remedy.is_healthy, "confidence": confidence, "remedy": remedy.remedy,

@@ -133,12 +133,16 @@ class PostingIn(BaseModel):
     narration: Optional[str] = None
 
 
+def _money(v) -> str:
+    return f"{Decimal(v):.2f}"
+
+
 def _account_out(a: Account) -> dict:
     return {
         "account_no": a.account_no,
         "holder_name": a.holder_name,
         "kind": a.kind,
-        "balance": str(a.balance),
+        "balance": _money(a.balance),
         "status": a.status,
     }
 
@@ -148,10 +152,10 @@ def _txn_out(t: CbsTxn, duplicate: bool = False) -> dict:
         "reference": t.reference,
         "account_no": t.account_no,
         "direction": t.direction,
-        "amount": str(t.amount),
+        "amount": _money(t.amount),
         "status": t.status,
         "reason": t.reason,
-        "balance_after": str(t.balance_after) if t.balance_after is not None else None,
+        "balance_after": _money(t.balance_after) if t.balance_after is not None else None,
         "cbs_txn_id": t.id,
         "created_at": t.created_at.isoformat() if t.created_at else None,
         "duplicate": duplicate,

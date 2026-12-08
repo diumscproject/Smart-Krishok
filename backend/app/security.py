@@ -18,7 +18,7 @@ from .db import get_db
 from .errors import AppError
 from .models import User
 
-_ITER = 120_000
+_ITER = int(os.getenv("PASSWORD_HASH_ITERATIONS", "120000"))
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 
 
