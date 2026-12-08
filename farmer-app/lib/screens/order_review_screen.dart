@@ -113,7 +113,7 @@ class _OrderReviewScreenState extends State<OrderReviewScreen> {
                 ? const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white)),
                     SizedBox(width: 12),
-                    Text('Placing order…'),
+                    Flexible(child: Text('Placing order…', overflow: TextOverflow.ellipsis)),
                   ])
                 : Text(_error == null ? 'Place order' : 'Try again'),
           ),

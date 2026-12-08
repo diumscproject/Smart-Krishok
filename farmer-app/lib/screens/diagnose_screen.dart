@@ -98,7 +98,7 @@ class _DiagnoseScreenState extends State<DiagnoseScreen> {
             child: Row(children: [
               CircularProgressIndicator(),
               SizedBox(width: 16),
-              Text('Checking the leaf…', style: TextStyle(fontSize: 18)),
+              Expanded(child: Text('Checking the leaf…', style: TextStyle(fontSize: 18))),
             ]),
           ),
         if (_error != null) ...[const SizedBox(height: 12), ErrorPanel(error: _error!, onRetry: _image == null ? null : _analyse)],

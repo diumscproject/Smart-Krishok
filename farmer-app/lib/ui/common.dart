@@ -12,10 +12,13 @@ ThemeData buildTheme() {
     colorScheme: ColorScheme.fromSeed(seedColor: krishokGreen),
     useMaterial3: true,
   );
-  // Large, plain text: the users are farmers and the demo is on a projector.
-  final text = base.textTheme.apply(fontSizeFactor: 1.15);
+  // Large, plain text: the users are farmers and the demo is on a projector. Screens set
+  // explicit large sizes; the list-tile defaults are raised here.
   return base.copyWith(
-    textTheme: text,
+    listTileTheme: const ListTileThemeData(
+      titleTextStyle: TextStyle(fontSize: 18, color: Colors.black87),
+      subtitleTextStyle: TextStyle(fontSize: 15, color: Colors.black54),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: krishokGreen,
       foregroundColor: Colors.white,

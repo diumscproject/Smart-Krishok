@@ -153,7 +153,7 @@ class _OtpScreenState extends State<OtpScreen> {
             const Row(children: [
               SizedBox(width: 22, height: 22, child: CircularProgressIndicator()),
               SizedBox(width: 12),
-              Text('Sending code to your phone…', style: TextStyle(fontSize: 18)),
+              Expanded(child: Text('Sending code to your phone…', style: TextStyle(fontSize: 18))),
             ])
           else if (_sendError != null)
             ErrorPanel(error: _sendError!, onRetry: _sendCode)
@@ -191,7 +191,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 ? const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: Colors.white)),
                     SizedBox(width: 12),
-                    Text('Paying… please wait'),
+                    Flexible(child: Text('Paying… please wait', overflow: TextOverflow.ellipsis)),
                   ])
                 : Text('Pay ${o.totalAmount.format()}'),
           ),

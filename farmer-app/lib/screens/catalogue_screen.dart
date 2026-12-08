@@ -139,7 +139,7 @@ class _ProductCard extends StatelessWidget {
                 onPressed: qty > 0 ? onRemove : null,
                 icon: const Icon(Icons.remove)),
             SizedBox(
-              width: 56,
+              width: 48,
               child: Text('$qty', key: Key('qty-${item.productId}'), textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
             ),
@@ -148,8 +148,11 @@ class _ProductCard extends StatelessWidget {
                 iconSize: 30,
                 onPressed: qty < cap ? onAdd : null,
                 icon: const Icon(Icons.add)),
-            const SizedBox(width: 12),
-            if (qty > 0) Text(item.unitPrice.times(qty).format(), style: const TextStyle(fontSize: 18)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(qty > 0 ? item.unitPrice.times(qty).format() : '',
+                  textAlign: TextAlign.end, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+            ),
           ]),
           if (overStock)
             const Padding(

@@ -52,9 +52,8 @@ class DealersScreen extends StatelessWidget {
                       Text('${d.name} · ${d.phone}', style: const TextStyle(fontSize: 15)),
                       if (d.address != null) Text(d.address!, style: const TextStyle(fontSize: 15)),
                       const SizedBox(height: 4),
-                      Row(children: [
+                      Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                         StatusChip(d.authorizationStatus),
-                        const SizedBox(width: 8),
                         Text('Zone ${d.zone.name}', style: const TextStyle(fontSize: 14)),
                       ]),
                     ]),
