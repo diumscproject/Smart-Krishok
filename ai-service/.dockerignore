@@ -1,0 +1,6 @@
+training/
+tests/
+**/__pycache__
+.env
+*.keras
+.pytest_cache
