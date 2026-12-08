@@ -1,0 +1,79 @@
+{
+  "_about": "Held-out TEST images (never used in training). Serving-path test accuracy 0.9626 on 641 images.",
+  "corn_common_rust.jpg": {
+    "true_label": "corn_common_rust",
+    "model_prediction": "corn_common_rust",
+    "confidence": 1.0
+  },
+  "corn_healthy.jpg": {
+    "true_label": "corn_healthy",
+    "model_prediction": "corn_healthy",
+    "confidence": 1.0
+  },
+  "corn_northern_leaf_blight.jpg": {
+    "true_label": "corn_northern_leaf_blight",
+    "model_prediction": "corn_northern_leaf_blight",
+    "confidence": 0.9998
+  },
+  "potato_early_blight.jpg": {
+    "true_label": "potato_early_blight",
+    "model_prediction": "potato_early_blight",
+    "confidence": 0.9953
+  },
+  "potato_healthy.jpg": {
+    "true_label": "potato_healthy",
+    "model_prediction": "potato_healthy",
+    "confidence": 0.9999
+  },
+  "potato_late_blight.jpg": {
+    "true_label": "potato_late_blight",
+    "model_prediction": "potato_late_blight",
+    "confidence": 0.9982
+  },
+  "rice_bacterial_leaf_blight.jpg": {
+    "true_label": "rice_bacterial_leaf_blight",
+    "model_prediction": "rice_bacterial_leaf_blight",
+    "confidence": 0.9984
+  },
+  "rice_brown_spot.jpg": {
+    "true_label": "rice_brown_spot",
+    "model_prediction": "rice_brown_spot",
+    "confidence": 0.9255
+  },
+  "rice_leaf_smut.jpg": {
+    "true_label": "rice_leaf_smut",
+    "model_prediction": "rice_leaf_smut",
+    "confidence": 0.9983
+  },
+  "tomato_bacterial_spot.jpg": {
+    "true_label": "tomato_bacterial_spot",
+    "model_prediction": "tomato_bacterial_spot",
+    "confidence": 0.9959
+  },
+  "tomato_early_blight.jpg": {
+    "true_label": "tomato_early_blight",
+    "model_prediction": "tomato_early_blight",
+    "confidence": 0.9636
+  },
+  "tomato_healthy.jpg": {
+    "true_label": "tomato_healthy",
+    "model_prediction": "tomato_healthy",
+    "confidence": 0.9999
+  },
+  "tomato_late_blight.jpg": {
+    "true_label": "tomato_late_blight",
+    "model_prediction": "tomato_late_blight",
+    "confidence": 0.9907
+  },
+  "tomato_leaf_mold.jpg": {
+    "true_label": "tomato_leaf_mold",
+    "model_prediction": "tomato_leaf_mold",
+    "confidence": 0.9952
+  },
+  "MISCLASSIFIED_tomato_early_blight.jpg": {
+    "true_label": "tomato_early_blight",
+    "model_prediction": "tomato_bacterial_spot",
+    "confidence": 0.391,
+    "note": "kept on purpose: an honest failure case from the test set"
+  }
+}
