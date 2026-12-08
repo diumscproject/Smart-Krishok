@@ -45,6 +45,7 @@ class _DealerAppState extends State<DealerApp> {
         if (mounted) setState(() => _restoring = false);
       });
     }
+    _wasSignedIn = widget.state.isSignedIn;
     widget.state.addListener(_onState);
   }
 

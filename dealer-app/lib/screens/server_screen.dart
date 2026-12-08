@@ -48,10 +48,9 @@ class _ServerScreenState extends State<ServerScreen> {
       _ok = null;
       _error = null;
     });
-    final probe = ApiClient(baseUrl: url, timeout: const Duration(seconds: 6), retryDelays: const []);
     try {
       if (!saveAnyway) {
-        final h = await probe.health();
+        final h = await app.api.probeHealth(url);
         _ok = 'Connected. Server status: ${h['status'] ?? 'ok'}.';
       }
       _ctrl.text = url;
@@ -64,7 +63,6 @@ class _ServerScreenState extends State<ServerScreen> {
     } catch (e) {
       _error = e;
     } finally {
-      probe.close();
       if (mounted) setState(() => _busy = false);
     }
   }

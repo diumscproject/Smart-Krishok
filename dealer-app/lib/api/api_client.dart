@@ -239,6 +239,22 @@ class ApiClient {
   Future<Map<String, dynamic>> health() async =>
       (_decode(await _send('GET', '/health')) as Map).cast<String, dynamic>();
 
+  /// Checks a candidate server address without switching to it.
+  Future<Map<String, dynamic>> probeHealth(String candidateBaseUrl,
+      {Duration timeout = const Duration(seconds: 6)}) async {
+    final url = '${normaliseBaseUrl(candidateBaseUrl)}/health';
+    try {
+      final res = await _http.get(Uri.parse(url), headers: const {'Accept': 'application/json'}).timeout(timeout);
+      return (_decode(res) as Map).cast<String, dynamic>();
+    } on TimeoutException catch (e) {
+      throw NetworkException('No answer from $candidateBaseUrl. Check the address and that the phone is on the same Wi-Fi.', cause: e);
+    } on SocketException catch (e) {
+      throw NetworkException('Cannot reach $candidateBaseUrl. Check the address and that the phone is on the same Wi-Fi.', cause: e);
+    } on http.ClientException catch (e) {
+      throw NetworkException('Cannot reach $candidateBaseUrl: ${e.message}', cause: e);
+    }
+  }
+
   // ------------------------------------------------------------------ auth
 
   Future<LoginResult> login(String phone, String password) async {
