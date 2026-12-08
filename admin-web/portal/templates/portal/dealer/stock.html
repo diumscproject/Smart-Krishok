@@ -1,0 +1,29 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<h1>My stock</h1>
+<p class="muted">A sale is rejected if the shop does not have the stock, and you get a restock alert. Keep this up to date.</p>
+<table>
+  <tr><th>Product</th><th>Category</th><th>Unit</th><th class="num">Price</th><th class="num">In stock</th><th>Set to</th><th>Received / removed</th></tr>
+  {% for s in stock %}
+  <tr>
+    <td>{{ s.name }}<div class="small mono muted">{{ s.sku }}</div></td><td>{{ s.category }}</td><td>{{ s.unit }}</td>
+    <td class="num">{{ s.unit_price|money }}</td>
+    <td class="num">{% if s.quantity == 0 %}<span class="badge bad">0 out of stock</span>{% elif s.quantity <= 5 %}<span class="badge warn">{{ s.quantity }}</span>{% else %}<strong>{{ s.quantity }}</strong>{% endif %}</td>
+    <td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="product_id" value="{{ s.product_id }}"><input type="hidden" name="mode" value="set">
+      <input class="qty" type="number" min="0" name="value" value="{{ s.quantity }}" aria-label="New quantity for {{ s.name }}"><button type="submit" class="small">Set</button></form></td>
+    <td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="product_id" value="{{ s.product_id }}"><input type="hidden" name="mode" value="adjust">
+      <input class="qty" type="number" name="value" placeholder="+10 / -2" aria-label="Change for {{ s.name }}"><button type="submit" class="small secondary">Apply</button></form></td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">No stock yet.</td></tr>{% endfor %}
+</table>
+{% if other_products %}
+<h2>Start stocking a product</h2>
+<form method="post" class="filters card">{% csrf_token %}<input type="hidden" name="mode" value="set">
+  <div><label for="product_id">Product</label><select id="product_id" name="product_id">{% for p in other_products %}<option value="{{ p.id }}">{{ p.name }} — {{ p.unit }}</option>{% endfor %}</select></div>
+  <div><label for="value">Quantity</label><input id="value" class="qty" type="number" min="0" name="value" value="0"></div>
+  <div><button type="submit">Add to stock</button></div>
+</form>
+{% endif %}
+{% endblock %}
