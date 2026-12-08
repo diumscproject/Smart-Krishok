@@ -1,0 +1,62 @@
+# Builds and tests the farmer Flutter app and produces an installable debug APK.
+#
+# Every push or pull request that touches farmer-app/ runs analyze + tests +
+# `flutter build apk --debug`. The APK is attached to the run as the artifact
+# "smart-krishok-farmer-debug-apk" (Actions tab -> the run -> Artifacts).
+name: farmer-app
+
+on:
+  push:
+    paths: ["farmer-app/**", ".github/workflows/farmer-app.yml"]
+  pull_request:
+    paths: ["farmer-app/**", ".github/workflows/farmer-app.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farmer-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: farmer-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Unit and widget tests
+        run: flutter test --reporter expanded
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-debug.apk build/smart-krishok-farmer-debug.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-krishok-farmer-debug-apk
+          path: farmer-app/build/smart-krishok-farmer-debug.apk
+          retention-days: 30
