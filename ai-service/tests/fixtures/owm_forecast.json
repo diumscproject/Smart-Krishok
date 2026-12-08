@@ -1,0 +1,288 @@
+{
+ "cod": "200",
+ "list": [
+  {
+   "dt": 1796666400,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796677200,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796688000,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796698800,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796709600,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796720400,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796731200,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796742000,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ]
+  },
+  {
+   "dt": 1796752800,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796763600,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796774400,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796785200,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796796000,
+   "main": {
+    "temp_max": 39.2,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796806800,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 20.0
+   },
+   "weather": [
+    {
+     "id": 211
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796817600,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  },
+  {
+   "dt": 1796828400,
+   "main": {
+    "temp_max": 30.0,
+    "temp_min": 22.0
+   },
+   "wind": {
+    "speed": 5.0,
+    "gust": 8.0
+   },
+   "weather": [
+    {
+     "id": 800
+    }
+   ],
+   "rain": {
+    "3h": 6.0
+   }
+  }
+ ],
+ "city": {
+  "timezone": 21600
+ }
+}
