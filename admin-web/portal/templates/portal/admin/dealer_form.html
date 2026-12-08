@@ -1,0 +1,21 @@
+{% extends "portal/base.html" %}
+{% block title %}Onboard dealer{% endblock %}
+{% block content %}
+<h1>Onboard dealer</h1>
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="form-grid">
+    <div><label for="shop_name">Shop name</label><input id="shop_name" name="shop_name" value="{{ form.shop_name }}" required></div>
+    <div><label for="name">Owner name</label><input id="name" name="name" value="{{ form.name }}" required></div>
+    <div><label for="phone">Phone (login)</label><input id="phone" name="phone" value="{{ form.phone }}" placeholder="017XXXXXXXX" required></div>
+    <div><label for="license_no">Licence no.</label><input id="license_no" name="license_no" value="{{ form.license_no }}" required></div>
+    <div><label for="zone_id">Zone</label><select id="zone_id" name="zone_id" required><option value="">Choose…</option>
+      {% for z in zones %}<option value="{{ z.id }}" {% if form.zone_id == z.id|stringformat:"d" %}selected{% endif %}>{{ z.name }} ({{ z.district }})</option>{% endfor %}</select></div>
+    <div><label for="authorization_status">Authorization</label><select id="authorization_status" name="authorization_status">
+      {% for s in statuses %}<option {% if form.authorization_status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label for="address">Address</label><input id="address" name="address" value="{{ form.address }}"></div>
+    <div><label for="password">App password</label><input id="password" name="password" type="password" placeholder="default: dealer123"></div>
+  </div>
+  <p><button type="submit">Onboard dealer</button> <a href="/admin/dealers/">Cancel</a></p>
+</form>
+{% endblock %}

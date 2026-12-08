@@ -1,0 +1,16 @@
+{% load sk %}<table>
+  <tr><th>Order</th><th>When</th><th>Krishok</th><th>Dealer</th><th>Channel</th><th>Items</th><th class="num">Total</th><th>Status / reason</th></tr>
+  {% for o in orders %}
+  <tr>
+    <td class="mono small">{{ o.order_no }}</td>
+    <td class="small">{{ o.created_at|dt|date:"d M H:i" }}</td>
+    <td>{{ o.farmer_name }}<div class="small mono">{{ o.farmer_phone_masked }}</div></td>
+    <td>{{ o.dealer_shop_name }}</td>
+    <td class="small">{% if o.channel == "DEALER_ASSISTED" %}Dealer-assisted (OTP){% else %}Farmer app{% endif %}</td>
+    <td class="small">{% for it in o.items %}{{ it.quantity }} × {{ it.product_name }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+    <td class="num">{{ o.total_amount|money }}</td>
+    <td><span class="badge {{ o.status|status_class }}">{{ o.status }}</span>
+      {% if o.rejection_code %}<div class="small"><code>{{ o.rejection_code }}</code> {{ o.rejection_reason }}</div>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="muted">No orders.</td></tr>{% endfor %}
+</table>

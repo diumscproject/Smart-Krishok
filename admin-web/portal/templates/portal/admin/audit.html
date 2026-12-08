@@ -1,0 +1,19 @@
+{% extends "portal/base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<div class="card">
+  {% if chain.valid %}<span class="badge ok">Hash chain valid</span> {{ chain.entries_checked }} entries checked. The log is append-only: each entry carries the hash of the one before.
+  {% else %}<span class="badge bad">Hash chain BROKEN</span> {{ chain }}{% endif %}
+</div>
+<form method="get" class="filters">
+  <div><label for="action">Action</label><input id="action" name="action" value="{{ f.action }}" placeholder="ORDER_REJECTED"></div>
+  <div><label for="outcome">Outcome</label><select id="outcome" name="outcome"><option value="">Any</option>
+    <option {% if f.outcome == "OK" %}selected{% endif %}>OK</option><option {% if f.outcome == "REJECTED" %}selected{% endif %}>REJECTED</option><option {% if f.outcome == "ERROR" %}selected{% endif %}>ERROR</option></select></div>
+  <div><label for="reason_code">Reason code</label><input id="reason_code" name="reason_code" value="{{ f.reason_code }}"></div>
+  <div><label for="farmer_id">Krishok ID</label><input id="farmer_id" name="farmer_id" value="{{ f.farmer_id }}"></div>
+  <div><label for="dealer_id">Dealer ID</label><input id="dealer_id" name="dealer_id" value="{{ f.dealer_id }}"></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+{% include "portal/admin/_audit_table.html" %}
+{% endblock %}

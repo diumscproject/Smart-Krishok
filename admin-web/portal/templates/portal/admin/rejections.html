@@ -1,0 +1,7 @@
+{% extends "portal/base.html" %}
+{% block title %}Rejections{% endblock %}
+{% block content %}
+<h1>Rejections</h1>
+<p class="muted">Every transaction the rule engine refused, with its reason. The krishok was told each one by SMS.</p>
+{% include "portal/admin/_audit_table.html" %}
+{% endblock %}

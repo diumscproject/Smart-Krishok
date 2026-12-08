@@ -1,0 +1,15 @@
+{% load sk %}<table>
+  <tr><th>#</th><th>When</th><th>Actor</th><th>Action</th><th>Outcome</th><th>Reason</th><th>Krishok / dealer</th></tr>
+  {% for a in entries %}
+  <tr>
+    <td class="small mono">{{ a.id }}</td>
+    <td class="small">{{ a.ts|dt|date:"d M H:i:s" }}</td>
+    <td class="small">{{ a.actor_role|default:"system" }}{% if a.actor_user_id %} #{{ a.actor_user_id }}{% endif %}</td>
+    <td><code>{{ a.action }}</code><div class="small muted">{{ a.entity_type }} {{ a.entity_id|default:"" }}</div></td>
+    <td><span class="badge {{ a.outcome|status_class }}">{{ a.outcome }}</span></td>
+    <td>{% if a.reason_code %}<code>{{ a.reason_code }}</code><div class="small">{{ a.reason }}</div>{% endif %}
+      {% if a.details.checks %}<details><summary class="small">Rule-engine trace</summary>{% include "portal/_checks.html" with checks=a.details.checks %}</details>{% endif %}</td>
+    <td class="small">{% if a.farmer_id %}<a href="/admin/farmers/{{ a.farmer_id }}/">krishok #{{ a.farmer_id }}</a>{% endif %}{% if a.dealer_id %}<br>dealer #{{ a.dealer_id }}{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">No entries.</td></tr>{% endfor %}
+</table>

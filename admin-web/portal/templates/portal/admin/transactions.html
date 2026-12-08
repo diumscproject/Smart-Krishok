@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block content %}
+<div class="actions"><h1 style="margin:0;flex:1">Transactions</h1>
+  <form method="post" action="/admin/reconcile/" class="inline">{% csrf_token %}<button type="submit" class="secondary">Reconcile unknown bank results now</button></form></div>
+<form method="get" class="filters">
+  <div><label for="type">Type</label><select id="type" name="type"><option value="">Any</option>
+    {% for s in types %}<option {% if f.type == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">Any</option>
+    {% for s in statuses %}<option {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><label for="farmer_id">Krishok ID</label><input id="farmer_id" name="farmer_id" value="{{ f.farmer_id }}"></div>
+  <div><label for="dealer_id">Dealer ID</label><input id="dealer_id" name="dealer_id" value="{{ f.dealer_id }}"></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+{% include "portal/admin/_txn_table.html" %}
+{% endblock %}

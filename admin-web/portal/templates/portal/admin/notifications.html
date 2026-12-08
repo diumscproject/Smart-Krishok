@@ -1,0 +1,22 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}SMS outbox{% endblock %}
+{% block content %}
+<h1>SMS and notifications outbox</h1>
+<p class="muted">Demo: SMS go to a console log and this outbox behind a pluggable interface, not a real gateway.</p>
+<form method="get" class="filters">
+  <div><label for="kind">Kind</label><select id="kind" name="kind"><option value="">Any</option>
+    {% for k in kinds %}<option {% if f.kind == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
+  <div><label for="phone">Phone</label><input id="phone" name="phone" value="{{ f.phone }}"></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+<table>
+  <tr><th>When</th><th>To</th><th>Channel</th><th>Kind</th><th>Message</th><th>Status</th></tr>
+  {% for n in notes %}
+  <tr><td class="small">{{ n.created_at|dt|date:"d M H:i:s" }}</td>
+      <td class="small">{{ n.recipient_type }}<div class="mono">{{ n.phone|default:"" }}</div></td>
+      <td>{{ n.channel }}</td><td><code>{{ n.kind }}</code></td><td class="small">{% if n.kind == "OTP" %}<span class="muted">One-time password SMS (code hidden from staff)</span>{% else %}{{ n.message }}{% endif %}</td>
+      <td><span class="badge {{ n.status|status_class }}">{{ n.status }}</span></td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">No messages.</td></tr>{% endfor %}
+</table>
+{% endblock %}
