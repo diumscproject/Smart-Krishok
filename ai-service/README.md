@@ -161,3 +161,10 @@ HTTP API, bad uploads (400/413/422), farmer-token forwarding to the backend, bac
 confidence never recommending products, and the weather SMS job with deduplication. The backend and
 the forecast API are mocked in tests. The live Open-Meteo call was not reachable from the build
 machine, so it is covered by a fixture in Open-Meteo's documented response format.
+
+**End-to-end check with the real backend** (`docker compose up`, seeded data): farmer Rafiqul (Savar)
+uploaded `samples/potato_late_blight.jpg` with his token; the backend recorded the diagnosis and
+returned Mancozeb 80 WP and Azoxystrobin 25 SC, each with only the two authorized Savar dealers that
+stock them, and sent him an SMS. The low-confidence sample was not recorded and got no products.
+`POST /weather/run-zone-alerts?demo_scenario=storm` sent a Bangla SMS to every farmer in all 6 zones;
+running it again sent nothing (deduplicated).
