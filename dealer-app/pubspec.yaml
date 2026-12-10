@@ -1,0 +1,23 @@
+name: smart_krishok_dealer
+description: "Smart Krishok dealer app: sell subsidised inputs to farmers at the counter (OTP-confirmed), manage stock and incoming orders."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  mobile_scanner: ^7.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
