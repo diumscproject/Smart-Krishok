@@ -1,0 +1,11 @@
+{% load sk %}<table>
+  <tr><th>Approve</th><th>Product</th><th>Category</th><th>Unit</th><th class="num">Price</th><th>Max per season</th></tr>
+  {% for p in products %}
+  <tr>
+    <td><input type="checkbox" name="approve_{{ p.id }}" value="1" aria-label="Approve {{ p.name }}" {% if picked|get:p.id is not None %}checked{% endif %}></td>
+    <td>{{ p.name }}{% if not p.is_active %} <span class="badge bad">inactive</span>{% endif %}</td>
+    <td>{{ p.category }}</td><td>{{ p.unit }}</td><td class="num">{{ p.unit_price|money }}</td>
+    <td><input class="qty" type="number" min="0" name="max_{{ p.id }}" value="{{ picked|get:p.id|default_if_none:'' }}" aria-label="Max per season for {{ p.name }}"></td>
+  </tr>
+  {% endfor %}
+</table>

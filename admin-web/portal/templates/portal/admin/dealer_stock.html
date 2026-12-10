@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Dealer stock{% endblock %}
+{% block content %}
+<h1>Stock: {{ dealer.shop_name|default:"dealer" }}</h1>
+{% if dealer %}<p class="muted">{{ dealer.zone.name }} · <span class="badge {{ dealer.authorization_status|status_class }}">{{ dealer.authorization_status }}</span> · stock is updated by the dealer.</p>{% endif %}
+<table>
+  <tr><th>SKU</th><th>Product</th><th>Category</th><th>Unit</th><th class="num">Price</th><th class="num">Quantity</th><th>Updated</th></tr>
+  {% for s in stock %}
+  <tr><td class="mono small">{{ s.sku }}</td><td>{{ s.name }}</td><td>{{ s.category }}</td><td>{{ s.unit }}</td>
+      <td class="num">{{ s.unit_price|money }}</td><td class="num">{% if s.quantity == 0 %}<span class="badge bad">0</span>{% else %}{{ s.quantity }}{% endif %}</td>
+      <td class="small">{{ s.updated_at|dt|date:"d M H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No stock recorded.</td></tr>{% endfor %}
+</table>
+<p><a href="/admin/dealers/">← Dealers</a></p>
+{% endblock %}

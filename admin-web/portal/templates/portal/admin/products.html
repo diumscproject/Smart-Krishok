@@ -1,0 +1,36 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1>Product catalogue</h1>
+<table>
+  <tr><th>SKU</th><th>Product</th><th>Category</th><th>Unit</th><th class="num">Price</th><th>Status</th><th>Change price / status</th></tr>
+  {% for p in products %}
+  <tr>
+    <td class="mono small">{{ p.sku }}</td>
+    <td>{{ p.name }}{% if p.name_bn %} <span class="muted">· {{ p.name_bn }}</span>{% endif %}<div class="small muted">{{ p.description|default:"" }}</div></td>
+    <td>{{ p.category }}</td><td>{{ p.unit }}</td>
+    <td class="num">{{ p.unit_price|money }}</td>
+    <td>{% if p.is_active %}<span class="badge ok">active</span>{% else %}<span class="badge bad">inactive</span>{% endif %}</td>
+    <td><form method="post" action="/admin/products/{{ p.id }}/" class="inline">{% csrf_token %}
+      <input name="unit_price" value="{{ p.unit_price }}" size="8" aria-label="Unit price" inputmode="decimal">
+      <select name="is_active" aria-label="Active"><option value="1" {% if p.is_active %}selected{% endif %}>active</option><option value="0" {% if not p.is_active %}selected{% endif %}>inactive</option></select>
+      <button type="submit" class="small">Save</button></form></td>
+  </tr>
+  {% empty %}<tr><td colspan="7" class="muted">No products.</td></tr>{% endfor %}
+</table>
+<h2>Add product</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="form-grid">
+    <div><label for="sku">SKU</label><input id="sku" name="sku" value="{{ form.sku }}" placeholder="FRT-ZINC" required></div>
+    <div><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" required></div>
+    <div><label for="name_bn">Name (Bangla)</label><input id="name_bn" name="name_bn" value="{{ form.name_bn }}"></div>
+    <div><label for="category">Category</label><select id="category" name="category">{% for c in categories %}<option {% if form.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div><label for="unit">Unit</label><input id="unit" name="unit" value="{{ form.unit }}" placeholder="bag (50 kg)" required></div>
+    <div><label for="unit_price">Unit price (BDT)</label><input id="unit_price" name="unit_price" value="{{ form.unit_price }}" inputmode="decimal" required></div>
+    <div><label for="description">Description</label><input id="description" name="description" value="{{ form.description }}"></div>
+  </div>
+  <p><button type="submit">Add product</button></p>
+</form>
+{% endblock %}

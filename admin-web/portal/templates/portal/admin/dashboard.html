@@ -1,0 +1,49 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+  <div class="stat"><div class="n">{{ stats.farmers }}</div><div class="l">Krishok ({{ stats.farmers_smartphone }} smartphone)</div></div>
+  <div class="stat"><div class="n">{{ stats.dealers_authorized }} / {{ stats.dealers }}</div><div class="l">Dealers authorized</div></div>
+  <div class="stat"><div class="n">{{ stats.zones }}</div><div class="l">Zones</div></div>
+  <div class="stat"><div class="n">{{ stats.active_schemes }}</div><div class="l">Active schemes</div></div>
+  <div class="stat"><div class="n">{{ stats.total_disbursed|money }}</div><div class="l">Total disbursed</div></div>
+  <div class="stat"><div class="n">{{ stats.total_spent|money }}</div><div class="l">Spent at dealers</div></div>
+  <div class="stat"><div class="n">{{ stats.total_card_balance|money }}</div><div class="l">On krishok cards</div></div>
+  <div class="stat"><div class="n">{{ stats.orders_paid }} / {{ stats.orders }}</div><div class="l">Orders paid ({{ stats.orders_rejected }} rejected)</div></div>
+</div>
+{% if stats.payments_pending_reconciliation %}
+<div class="msg warning">{{ stats.payments_pending_reconciliation }} payment(s) waiting for bank confirmation.
+  <a href="/admin/transactions/?status=PENDING_RECONCILIATION">View</a></div>
+{% endif %}
+<div class="grid2">
+  <div>
+    <h2>Audit log integrity</h2>
+    <div class="card">
+      {% if chain.valid %}<span class="badge ok">Hash chain valid</span> {{ chain.entries_checked }} entries checked.
+      {% elif chain.valid is None %}<span class="badge warn">Not checked</span> {{ chain.error }}
+      {% else %}<span class="badge bad">Hash chain BROKEN</span> {{ chain }}{% endif %}
+      <div class="small muted mono">head {{ chain.head_hash|default:"" }}</div>
+    </div>
+    <h2>Rejections by reason</h2>
+    <table>
+      <tr><th>Reason</th><th class="num">Count</th></tr>
+      {% for code, n in rejections_by_reason %}
+      <tr><td><a href="/admin/audit/?reason_code={{ code }}"><code>{{ code }}</code></a></td><td class="num">{{ n }}</td></tr>
+      {% empty %}<tr><td colspan="2" class="muted">No rejections yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div>
+    <h2>Latest rejections</h2>
+    <table>
+      <tr><th>When</th><th>Reason</th></tr>
+      {% for r in rejections %}
+      <tr><td class="small">{{ r.ts|dt|date:"d M H:i" }}</td>
+          <td><code>{{ r.reason_code }}</code><br><span class="small">{{ r.reason }}</span></td></tr>
+      {% empty %}<tr><td colspan="2" class="muted">None.</td></tr>{% endfor %}
+    </table>
+    <p class="right"><a href="/admin/rejections/">All rejections →</a></p>
+  </div>
+</div>
+{% endblock %}

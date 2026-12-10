@@ -1,0 +1,26 @@
+{% extends "portal/base.html" %}
+{% block title %}Onboard krishok{% endblock %}
+{% block content %}
+<h1>Onboard krishok</h1>
+<p class="muted">Onboarding opens the bank account, issues the scheme card and creates the krishok's login. The subsidy is a fixed amount for every krishok, disbursed from the scheme page.</p>
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="form-grid">
+    <div><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" required></div>
+    <div><label for="name_bn">Name (Bangla)</label><input id="name_bn" name="name_bn" value="{{ form.name_bn }}"></div>
+    <div><label for="nid">NID</label><input id="nid" name="nid" value="{{ form.nid }}" required></div>
+    <div><label for="phone">Mobile number</label><input id="phone" name="phone" value="{{ form.phone }}" placeholder="01XXXXXXXXX" required></div>
+    <div><label for="zone_id">Zone</label><select id="zone_id" name="zone_id" required><option value="">Choose…</option>
+      {% for z in zones %}<option value="{{ z.id }}" {% if form.zone_id == z.id|stringformat:"d" %}selected{% endif %}>{{ z.name }} ({{ z.district }})</option>{% endfor %}</select></div>
+    <div><label for="village">Village</label><input id="village" name="village" value="{{ form.village }}"></div>
+    <div><label for="land_acres">Land (acres)</label><input id="land_acres" name="land_acres" value="{{ form.land_acres }}" inputmode="decimal" required></div>
+    <div><label for="crops">Crops (comma separated)</label><input id="crops" name="crops" value="{{ form.crops }}" placeholder="rice, potato"></div>
+    <div><label for="scheme_id">Scheme (card issued under)</label><select id="scheme_id" name="scheme_id" required>
+      {% for s in schemes %}<option value="{{ s.id }}" {% if form.scheme_id == s.id|stringformat:"d" %}selected{% endif %}>{{ s.code }} — {{ s.name }} ({{ s.status }})</option>{% endfor %}</select></div>
+    <div><label for="password">App password</label><input id="password" name="password" type="password" placeholder="default: farmer123"></div>
+    <div><label class="check"><input type="checkbox" name="has_smartphone" value="1" {% if form.has_smartphone %}checked{% endif %}> Has a smartphone (uses the farmer app)</label>
+      <div class="small muted">Untick for a feature-phone krishok: he buys at the dealer's counter with an SMS one-time password.</div></div>
+  </div>
+  <p><button type="submit">Onboard krishok</button> <a href="/admin/farmers/">Cancel</a></p>
+</form>
+{% endblock %}

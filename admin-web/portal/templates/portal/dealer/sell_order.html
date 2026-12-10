@@ -1,0 +1,31 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Build order{% endblock %}
+{% block content %}
+<h1>Build order{% if farmer %} for {{ farmer.name }}{% endif %}</h1>
+{% if farmer %}<p class="muted">Phone <span class="mono">{{ farmer.phone_masked }}</span> · {{ farmer.zone_name }} · card <span class="mono">{{ farmer.card_number }}</span></p>{% endif %}
+{% if rejection %}
+<div class="msg error"><strong>Rejected by check: {{ rejection.code }}</strong> — {{ rejection.message }}
+  {% if rejection.code == "OUT_OF_STOCK" %}<br>A restock alert has been sent to you. <a href="/dealer/stock/">Update stock</a>.{% endif %}
+  <br>The krishok has been told by SMS. The rejection is in the audit log.
+  {% include "portal/_checks.html" with checks=rejection.checks %}</div>
+{% endif %}
+<p class="muted">Only products approved under the krishok's scheme are listed, with his remaining per-season limit.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+  <table>
+    <tr><th>Product</th><th>Unit</th><th class="num">Price</th><th class="num">In my stock</th><th class="num">Season limit left</th><th>Quantity</th></tr>
+    {% for c in catalogue %}
+    <tr>
+      <td>{{ c.name }}{% if c.name_bn %} <span class="muted">· {{ c.name_bn }}</span>{% endif %}<div class="small muted">{{ c.category }}</div></td>
+      <td>{{ c.unit }}</td><td class="num">{{ c.unit_price|money }}</td>
+      <td class="num">{% if c.in_stock == 0 %}<span class="badge bad">0</span>{% else %}{{ c.in_stock }}{% endif %}</td>
+      <td class="num">{{ c.remaining_limit }} <span class="small muted">of {{ c.season_limit }}</span></td>
+      <td><input class="qty" type="number" min="0" name="qty_{{ c.product_id }}" value="{{ qty|get:c.product_id|default_if_none:'' }}" aria-label="Quantity of {{ c.name }}"></td>
+    </tr>
+    {% empty %}<tr><td colspan="6" class="muted">Nothing this krishok can buy here.</td></tr>{% endfor %}
+  </table>
+  <p class="actions"><button type="submit">Place order and send OTP to krishok</button> <a href="/dealer/sell/">Back</a></p>
+</form>
+{% endblock %}

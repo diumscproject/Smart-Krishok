@@ -1,0 +1,10 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ title }}</h1>
+  <div class="msg error">{{ message }}</div>
+  {% if code %}<p class="muted small">Code: <code>{{ code }}</code></p>{% endif %}
+  <p><a href="javascript:history.back()">Go back</a> · <a href="/">Home</a></p>
+</div>
+{% endblock %}

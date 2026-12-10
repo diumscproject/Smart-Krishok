@@ -1,0 +1,66 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Order {{ order.order_no }}{% endblock %}
+{% block content %}
+<h1>Order <span class="mono">{{ order.order_no }}</span> <span class="badge {{ order.status|status_class }}">{{ order.status }}</span></h1>
+<p>Krishok <strong>{{ order.farmer_name }}</strong> <span class="mono">{{ order.farmer_phone_masked }}</span> ·
+  {% if order.channel == "DEALER_ASSISTED" %}placed at the counter{% else %}placed in the farmer app{% endif %} ·
+  {{ order.created_at|dt|date:"d M Y H:i" }}</p>
+<table>
+  <tr><th>Product</th><th>Unit</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Line total</th></tr>
+  {% for it in order.items %}<tr><td>{{ it.product_name }}</td><td>{{ it.unit }}</td><td class="num">{{ it.quantity }}</td><td class="num">{{ it.unit_price|money }}</td><td class="num">{{ it.line_total|money }}</td></tr>{% endfor %}
+  <tr><td colspan="4" class="right"><strong>Total from scheme card</strong></td><td class="num"><strong>{{ order.total_amount|money }}</strong></td></tr>
+</table>
+
+{% if order.status == "PENDING_PAYMENT" %}
+<div class="grid2" style="margin-top:1rem">
+  <div class="card otp-box">
+    <h2 style="margin-top:0">Enter the krishok's one-time password</h2>
+    {% if otp_info %}<p>Sent by SMS to <span class="mono">{{ otp_info.sent_to }}</span>, valid until {{ otp_info.expires_at|dt|date:"H:i:s" }}. {{ otp_info.max_attempts }} wrong attempts lock the order.</p>
+    {% else %}<p>Send the one-time password to the krishok's own phone, then ask him to read it out.</p>{% endif %}
+    {% if rejection %}<div class="msg error"><strong>{{ rejection.code }}</strong>: {{ rejection.message }}
+      {% if rejection.attempts_remaining is not None %}<br>Attempts remaining: <strong>{{ rejection.attempts_remaining }}</strong>{% endif %}
+      {% include "portal/_checks.html" with checks=rejection.checks %}</div>{% endif %}
+    <form method="post" action="/dealer/orders/{{ order.id }}/pay/">{% csrf_token %}
+      <p><label for="otp">One-time password</label>
+        <input id="otp" class="otp-input" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required autofocus></p>
+      <button type="submit">Confirm payment</button>
+    </form>
+    <div class="actions">
+      <form method="post" action="/dealer/orders/{{ order.id }}/otp/" class="inline">{% csrf_token %}<button type="submit" class="secondary">{% if otp_info %}Send a new OTP{% else %}Send OTP to krishok{% endif %}</button></form>
+      <form method="post" action="/dealer/orders/{{ order.id }}/cancel/" class="inline">{% csrf_token %}<button type="submit" class="secondary">Cancel order</button></form>
+    </div>
+  </div>
+  {% if demo_show_otp %}
+  <div class="card demo-note">
+    <h2 style="margin-top:0">Demo: the krishok's phone</h2>
+    <p class="small">No real SMS gateway in the demo. Open the krishok's phone in a second tab to read the OTP he received.</p>
+    <form method="get" action="/demo/phone/" target="_blank" class="inline">
+      <input name="phone" value="{{ lookup_phone }}" placeholder="krishok's phone" aria-label="Krishok's phone"><button type="submit" class="secondary">Open phone ↗</button></form>
+  </div>
+  {% endif %}
+</div>
+{% elif order.status == "PAID" %}
+<div class="msg success" style="margin-top:1rem">Paid from the scheme card. Hand over the goods, then confirm.</div>
+<form method="post" action="/dealer/orders/{{ order.id }}/fulfil/">{% csrf_token %}<button type="submit">Goods handed over</button></form>
+{% elif order.status == "PENDING_RECONCILIATION" or order.status == "PAYMENT_PROCESSING" %}
+<div class="msg warning" style="margin-top:1rem">The bank has not confirmed this payment yet. <strong>Do not take payment again.</strong>
+  The order updates automatically when the bank answers, and the krishok gets an SMS. <a href="">Refresh</a></div>
+{% elif order.status == "REJECTED" %}
+<div class="msg error" style="margin-top:1rem"><strong>Rejected: {{ order.rejection_code }}</strong> — {{ order.rejection_reason }}<br>
+  No money was taken. The krishok was told by SMS. Start a new order if the problem is fixed.</div>
+{% if rejection.checks %}{% include "portal/_checks.html" with checks=rejection.checks %}{% endif %}
+{% endif %}
+
+{% if order.transaction %}
+<h2>Transaction</h2>
+<table>
+  <tr><th>Reference</th><th class="num">Amount</th><th class="num">Card balance after</th><th>Status</th><th>Completed</th></tr>
+  <tr><td class="mono">{{ order.transaction.txn_ref }}</td><td class="num">{{ order.transaction.amount|money }}</td>
+      <td class="num">{{ order.transaction.balance_after|money }}</td>
+      <td><span class="badge {{ order.transaction.status|status_class }}">{{ order.transaction.status }}</span></td>
+      <td class="small">{{ order.transaction.completed_at|dt|date:"d M H:i:s" }}</td></tr>
+</table>
+{% endif %}
+<p><a href="/dealer/orders/">← All orders</a></p>
+{% endblock %}

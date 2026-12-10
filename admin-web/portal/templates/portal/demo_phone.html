@@ -1,0 +1,24 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Krishok's phone (demo){% endblock %}
+{% block content %}
+<h1>Krishok's phone <span class="badge warn">demo only</span></h1>
+<p class="muted">There is no real SMS gateway in the demo. This screen shows the SMS the backend would have sent to
+  this number: the one-time password and the receipt.</p>
+<form method="get" class="filters">
+  <div><label for="phone">Krishok's phone number</label><input id="phone" name="phone" value="{{ phone }}" placeholder="01911000002"></div>
+  <div><button type="submit">Show SMS</button></div>
+</form>
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+{% if phone %}
+<div class="phone">
+  <div class="small">📱 {{ phone }}</div>
+  <div class="screen">
+    {% for s in sms %}
+      <div class="sms"><div class="small">{{ s.created_at|dt|date:"d M H:i" }} · {{ s.kind }}</div>{{ s.message }}</div>
+    {% empty %}<p>No messages.</p>{% endfor %}
+  </div>
+</div>
+<p class="right small"><a href="?phone={{ phone|urlencode }}">Refresh</a></p>
+{% endif %}
+{% endblock %}

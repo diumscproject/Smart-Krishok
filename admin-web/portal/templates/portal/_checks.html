@@ -1,0 +1,7 @@
+{% load sk %}{% if checks %}
+<ol class="checks">
+  {% for c in checks %}
+  <li class="{{ c.result }}"><strong>{{ c.name|humanize_code }}</strong> — {{ c.result }}{% if c.detail %}: {{ c.detail }}{% endif %}{% if c.code %} <code>{{ c.code }}</code>{% endif %}</li>
+  {% endfor %}
+</ol>
+{% endif %}

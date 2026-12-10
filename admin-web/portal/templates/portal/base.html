@@ -1,0 +1,48 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Krishok{% endblock %} · Smart Krishok</title>
+  <link rel="stylesheet" href="{% static 'portal/style.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Smart Krishok<small>{% if sk_user.role == "admin" %}Admin portal{% elif sk_user.role == "dealer" %}Dealer portal{% endif %}</small></a>
+  {% if sk_user %}
+  <nav>
+    {% with p=request.path %}
+    {% if sk_user.role == "admin" %}
+      <a href="/admin/" class="{% if p == '/admin/' %}on{% endif %}">Dashboard</a>
+      <a href="/admin/zones/" class="{% if '/admin/zones/' in p %}on{% endif %}">Zones</a>
+      <a href="/admin/dealers/" class="{% if '/admin/dealers/' in p %}on{% endif %}">Dealers</a>
+      <a href="/admin/farmers/" class="{% if '/admin/farmers/' in p %}on{% endif %}">Krishok</a>
+      <a href="/admin/products/" class="{% if '/admin/products/' in p %}on{% endif %}">Products</a>
+      <a href="/admin/schemes/" class="{% if '/admin/schemes/' in p %}on{% endif %}">Schemes</a>
+      <a href="/admin/orders/" class="{% if '/admin/orders/' in p %}on{% endif %}">Orders</a>
+      <a href="/admin/transactions/" class="{% if '/admin/transactions/' in p %}on{% endif %}">Transactions</a>
+      <a href="/admin/rejections/" class="{% if '/admin/rejections/' in p %}on{% endif %}">Rejections</a>
+      <a href="/admin/audit/" class="{% if '/admin/audit/' in p %}on{% endif %}">Audit log</a>
+      <a href="/admin/sms/" class="{% if '/admin/sms/' in p %}on{% endif %}">SMS</a>
+    {% else %}
+      <a href="/dealer/" class="{% if p == '/dealer/' %}on{% endif %}">Dashboard</a>
+      <a href="/dealer/sell/" class="{% if '/dealer/sell/' in p %}on{% endif %}">Sell to krishok</a>
+      <a href="/dealer/orders/" class="{% if '/dealer/orders/' in p %}on{% endif %}">Orders</a>
+      <a href="/dealer/stock/" class="{% if '/dealer/stock/' in p %}on{% endif %}">Stock</a>
+      <a href="/dealer/notifications/" class="{% if '/dealer/notifications/' in p %}on{% endif %}">Notifications</a>
+      <a href="/dealer/settlement/" class="{% if '/dealer/settlement/' in p %}on{% endif %}">Settlement</a>
+    {% endif %}
+    {% endwith %}
+  </nav>
+  <div class="who">
+    <span>{{ sk_user.full_name }}</span>
+    <form method="post" action="/logout/" class="inline">{% csrf_token %}<button type="submit">Log out</button></form>
+  </div>
+  {% endif %}
+</header>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

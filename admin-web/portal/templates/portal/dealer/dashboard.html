@@ -1,0 +1,32 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Dealer dashboard{% endblock %}
+{% block content %}
+<div class="actions"><h1 style="margin:0;flex:1">{{ me.shop_name }}</h1><a class="btn" href="/dealer/sell/">Sell to a krishok at the counter</a></div>
+<p class="muted">{{ me.zone.name }} zone · licence <span class="mono">{{ me.license_no }}</span> ·
+  <span class="badge {{ me.authorization_status|status_class }}">{{ me.authorization_status }}</span></p>
+{% if me.authorization_status != "AUTHORIZED" %}<div class="msg error">This shop is not authorized. Every sale will be rejected until the administrator authorizes it.</div>{% endif %}
+<div class="grid">
+  <div class="stat"><div class="n">{{ summary.settled_amount|money }}</div><div class="l">Settled today ({{ summary.settled_count }} sales)</div></div>
+  <div class="stat"><div class="n">{{ to_hand_over|length }}</div><div class="l">Paid, goods to hand over</div></div>
+  <div class="stat"><div class="n">{{ awaiting_payment|length }}</div><div class="l">Waiting for OTP / payment</div></div>
+  <div class="stat"><div class="n">{{ restock|length }}</div><div class="l">Unread restock alerts</div></div>
+</div>
+{% if restock %}
+<h2>Restock alerts</h2>
+{% for n in restock %}
+<div class="msg warning">{{ n.message }} <span class="small muted">{{ n.created_at|dt|date:"d M H:i" }}</span>
+  <form method="post" action="/dealer/notifications/" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ n.id }}"><input type="hidden" name="back" value="/dealer/">
+    <button type="submit" class="small secondary">Mark read</button></form></div>
+{% endfor %}
+<p><a href="/dealer/stock/">Update stock →</a></p>
+{% endif %}
+{% if low_stock %}
+<h2>Low stock</h2>
+<p>{% for s in low_stock %}<span class="badge {% if s.quantity == 0 %}bad{% else %}warn{% endif %}">{{ s.name }}: {{ s.quantity }}</span> {% endfor %}</p>
+{% endif %}
+{% if to_hand_over %}<h2>Paid: hand over the goods</h2>{% include "portal/dealer/_orders_table.html" with orders=to_hand_over %}{% endif %}
+{% if awaiting_payment %}<h2>Waiting for payment</h2>{% include "portal/dealer/_orders_table.html" with orders=awaiting_payment %}{% endif %}
+<h2>Recent orders</h2>
+{% include "portal/dealer/_orders_table.html" with orders=recent %}
+{% endblock %}

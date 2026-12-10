@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Schemes{% endblock %}
+{% block content %}
+<div class="actions"><h1 style="margin:0;flex:1">Subsidy schemes</h1><a class="btn" href="/admin/schemes/new/">New scheme</a></div>
+<table>
+  <tr><th>Code</th><th>Name</th><th>Season</th><th>Period</th><th class="num">Fixed subsidy per krishok</th><th class="num">Approved products</th><th>Status</th></tr>
+  {% for s in schemes %}
+  <tr><td><a href="/admin/schemes/{{ s.id }}/" class="mono">{{ s.code }}</a></td><td>{{ s.name }}</td><td>{{ s.season }}</td>
+      <td class="small">{{ s.start_date }} → {{ s.end_date }}</td><td class="num">{{ s.subsidy_amount|money }}</td>
+      <td class="num">{{ s.products|length }}</td><td><span class="badge {{ s.status|status_class }}">{{ s.status }}</span></td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">No schemes.</td></tr>{% endfor %}
+</table>
+{% endblock %}

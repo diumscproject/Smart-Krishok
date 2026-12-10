@@ -1,0 +1,26 @@
+{% extends "portal/base.html" %}
+{% block title %}Zones{% endblock %}
+{% block content %}
+<h1>Zones</h1>
+<p class="muted">Dealers are authorized zone-wise. A krishok can only buy from an authorized dealer in his own zone.</p>
+<table>
+  <tr><th>Code</th><th>Name</th><th>District</th><th>Division</th><th>Location</th></tr>
+  {% for z in zones %}
+  <tr><td><code>{{ z.code }}</code></td><td>{{ z.name }}</td><td>{{ z.district }}</td><td>{{ z.division }}</td>
+      <td class="small muted">{% if z.latitude %}{{ z.latitude }}, {{ z.longitude }}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No zones yet.</td></tr>{% endfor %}
+</table>
+<h2>Create zone</h2>
+<form method="post" class="card">
+  {% csrf_token %}
+  <div class="form-grid">
+    <div><label for="code">Code</label><input id="code" name="code" value="{{ form.code }}" placeholder="DHK-KER" required></div>
+    <div><label for="name">Name (upazila)</label><input id="name" name="name" value="{{ form.name }}" required></div>
+    <div><label for="district">District</label><input id="district" name="district" value="{{ form.district }}" required></div>
+    <div><label for="division">Division</label><input id="division" name="division" value="{{ form.division }}" required></div>
+    <div><label for="latitude">Latitude (for weather)</label><input id="latitude" name="latitude" value="{{ form.latitude }}"></div>
+    <div><label for="longitude">Longitude</label><input id="longitude" name="longitude" value="{{ form.longitude }}"></div>
+  </div>
+  <p><button type="submit">Create zone</button></p>
+</form>
+{% endblock %}
