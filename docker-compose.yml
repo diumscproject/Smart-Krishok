@@ -86,18 +86,27 @@ services:
   #       condition: service_healthy
   #   ports:
   #     - "0.0.0.0:8080:8080"
-  #
-  # ai-service:                     # disease detection + weather alerts
-  #   build: ./ai-service
-  #   environment:
-  #     BACKEND_URL: http://backend:8000
-  #     SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-ai-service-key}
-  #   depends_on:
-  #     backend:
-  #       condition: service_healthy
-  #   ports:
-  #     - "0.0.0.0:8002:8002"
-  #
+
+  ai-service:                       # crop disease detection + weather alerts (see ai-service/README.md)
+    build: ./ai-service
+    environment:
+      BACKEND_URL: http://backend:8000
+      SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-ai-service-key}
+      WEATHER_PROVIDER: ${WEATHER_PROVIDER:-openmeteo}      # mock = canned data for an offline laptop
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      WEATHER_JOB_INTERVAL_MINUTES: ${WEATHER_JOB_INTERVAL_MINUTES:-0}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "0.0.0.0:8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
   # farmer-app / dealer-app are Flutter APKs installed on phones; they are not containers.
   # Point them at http://<laptop-LAN-IP>:8000.
 

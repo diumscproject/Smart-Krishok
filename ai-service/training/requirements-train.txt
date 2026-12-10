@@ -1,0 +1,6 @@
+# Only needed to retrain the model, not to run the service.
+tensorflow-cpu==2.22.0
+keras==3.16.0
+numpy==2.5.3
+pillow==13.0.0
+ai-edge-litert==2.4.1
