@@ -1,0 +1,106 @@
+# Smart Krishok — whole system with one command:   docker compose up --build
+#
+# Every service binds 0.0.0.0, so phones on the same Wi-Fi reach them at
+# http://<laptop-LAN-IP>:<port>.   API docs: http://<ip>:8000/docs
+#
+#   8000  backend   FastAPI — owns the database and every business rule
+#   8001  mock-cbs  mock core banking system (card balances, debit/credit/status)
+#   5432  db        PostgreSQL (backend data)
+#   8080  admin-web Django admin + dealer portal          (added by the admin-web thread)
+#   8002  ai-service crop disease + weather alerts         (added by the AI thread)
+#
+# Reset demo data:  docker compose exec backend python -m app.seed --reset
+
+name: smart-krishok
+
+x-backend-env: &backend-env
+  DATABASE_URL: postgresql+psycopg2://smartkrishok:${POSTGRES_PASSWORD:-smartkrishok}@db:5432/smartkrishok
+  CBS_URL: http://mock-cbs:8001
+  CBS_API_KEY: ${CBS_API_KEY:-dev-cbs-key}
+  JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-smart-krishok-secret}
+  SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-ai-service-key}
+  DEBUG_ENDPOINTS: ${DEBUG_ENDPOINTS:-true}
+  OTP_TTL_SECONDS: ${OTP_TTL_SECONDS:-180}
+  RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-30}
+  SEED_ON_START: ${SEED_ON_START:-true}
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: smartkrishok
+      POSTGRES_USER: smartkrishok
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartkrishok}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "0.0.0.0:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartkrishok -d smartkrishok"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mock-cbs:
+    build: ./mock-cbs
+    environment:
+      CBS_DATABASE_URL: sqlite:////data/cbs.db
+      CBS_API_KEY: ${CBS_API_KEY:-dev-cbs-key}
+      CBS_ALLOW_RESET: "true"
+    volumes:
+      - cbsdata:/data
+    ports:
+      - "0.0.0.0:8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment: *backend-env
+    depends_on:
+      db:
+        condition: service_healthy
+      mock-cbs:
+        condition: service_healthy
+    ports:
+      - "0.0.0.0:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- placeholders
+  # admin-web:                      # Django portal — a thin client of the backend API
+  #   build: ./admin-web
+  #   environment:
+  #     API_BASE_URL: http://backend:8000
+  #   depends_on:
+  #     backend:
+  #       condition: service_healthy
+  #   ports:
+  #     - "0.0.0.0:8080:8080"
+  #
+  # ai-service:                     # disease detection + weather alerts
+  #   build: ./ai-service
+  #   environment:
+  #     BACKEND_URL: http://backend:8000
+  #     SERVICE_API_KEY: ${SERVICE_API_KEY:-dev-ai-service-key}
+  #   depends_on:
+  #     backend:
+  #       condition: service_healthy
+  #   ports:
+  #     - "0.0.0.0:8002:8002"
+  #
+  # farmer-app / dealer-app are Flutter APKs installed on phones; they are not containers.
+  # Point them at http://<laptop-LAN-IP>:8000.
+
+volumes:
+  pgdata:
+  cbsdata:
