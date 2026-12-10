@@ -1,0 +1,23 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<form method="get" class="filters">
+  <div><label for="kind">Kind</label><select id="kind" name="kind"><option value="">All</option>
+    {% for k in kinds %}<option {% if kind == k %}selected{% endif %}>{{ k }}</option>{% endfor %}</select></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+<table>
+  <tr><th>When</th><th>Kind</th><th>Message</th><th>Order</th><th></th></tr>
+  {% for n in notes %}
+  <tr{% if not n.is_read %} style="font-weight:600"{% endif %}>
+    <td class="small">{{ n.created_at|dt|date:"d M H:i" }}</td>
+    <td><span class="badge {% if n.kind == 'RESTOCK' %}warn{% elif n.kind == 'PAYMENT_RECEIVED' %}ok{% endif %}">{{ n.kind }}</span></td>
+    <td>{{ n.message }}</td>
+    <td>{% if n.related_order_id %}<a href="/dealer/orders/{{ n.related_order_id }}/">#{{ n.related_order_id }}</a>{% endif %}</td>
+    <td>{% if not n.is_read %}<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ n.id }}"><input type="hidden" name="back" value="{{ request.get_full_path }}"><button type="submit" class="small secondary">Mark read</button></form>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="muted">No notifications.</td></tr>{% endfor %}
+</table>
+{% endblock %}

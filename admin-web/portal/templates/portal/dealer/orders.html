@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<p class="muted">Orders krishok placed in the farmer app, and orders you placed for them at the counter.</p>
+<form method="get" class="filters">
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">Any</option>
+    {% for s in statuses %}<option {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+{% include "portal/dealer/_orders_table.html" %}
+{% endblock %}

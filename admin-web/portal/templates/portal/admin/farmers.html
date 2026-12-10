@@ -1,0 +1,29 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Krishok{% endblock %}
+{% block content %}
+<div class="actions"><h1 style="margin:0;flex:1">Krishok (farmers)</h1><a class="btn" href="/admin/farmers/new/">Onboard krishok</a></div>
+<form method="get" class="filters">
+  <div><label for="q">Search</label><input id="q" name="q" value="{{ f.q }}" placeholder="name, phone, NID"></div>
+  <div><label for="zone_id">Zone</label><select id="zone_id" name="zone_id"><option value="">All zones</option>
+    {% for z in zones %}<option value="{{ z.id }}" {% if f.zone_id == z.id|stringformat:"d" %}selected{% endif %}>{{ z.name }}</option>{% endfor %}</select></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">Any</option>
+    {% for s in statuses %}<option {% if f.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div><button type="submit" class="secondary">Filter</button></div>
+</form>
+<table>
+  <tr><th>Name</th><th>Phone</th><th>Zone / village</th><th class="num">Land (acres)</th><th>Crops</th><th>Card</th><th class="num">Available</th><th>Status</th></tr>
+  {% for fm in farmers %}
+  <tr>
+    <td><a href="/admin/farmers/{{ fm.id }}/"><strong>{{ fm.name }}</strong></a>{% if fm.name_bn %}<div class="small">{{ fm.name_bn }}</div>{% endif %}</td>
+    <td class="mono small">{{ fm.phone }}<div>{% if fm.has_smartphone %}<span class="badge">smartphone</span>{% else %}<span class="badge warn">feature phone</span>{% endif %}</div></td>
+    <td>{{ fm.zone.name }}<div class="small muted">{{ fm.village|default:"" }}</div></td>
+    <td class="num">{{ fm.land_acres }}</td>
+    <td class="small">{{ fm.crops|join:", " }}</td>
+    <td class="mono small">{{ fm.card.card_number|default:"—" }}{% if fm.card and fm.card.status != "ACTIVE" %} <span class="badge bad">{{ fm.card.status }}</span>{% endif %}</td>
+    <td class="num">{{ fm.card.available_balance|money }}</td>
+    <td><span class="badge {{ fm.status|status_class }}">{{ fm.status }}</span></td>
+  </tr>
+  {% empty %}<tr><td colspan="8" class="muted">No krishok match.</td></tr>{% endfor %}
+</table>
+{% endblock %}

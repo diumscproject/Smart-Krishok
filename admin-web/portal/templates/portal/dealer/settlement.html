@@ -1,0 +1,49 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}Daily settlement{% endblock %}
+{% block content %}
+<h1>Daily settlement — {{ day|date:"j F Y" }}</h1>
+<form method="get" class="filters">
+  <div><label for="date">Date</label><input id="date" type="date" name="date" value="{{ day|date:'Y-m-d' }}"></div>
+  <div><button type="submit" class="secondary">Show</button></div>
+</form>
+<div class="grid">
+  <div class="stat"><div class="n">{{ summary.settled_amount|money }}</div><div class="l">Sales paid from scheme cards ({{ summary.settled_count }})</div></div>
+  <div class="stat"><div class="n">{{ summary.credited_amount|money }}</div><div class="l">Credited to my account</div></div>
+  <div class="stat"><div class="n">{{ summary.pending_amount|money }}</div><div class="l">Awaiting bank confirmation</div></div>
+  <div class="stat"><div class="n">{{ fulfilled }}</div><div class="l">Paid orders handed over</div></div>
+</div>
+<div class="grid2">
+  <div>
+    <h2>By status</h2>
+    <table><tr><th>Status</th><th class="num">Count</th><th class="num">Amount</th></tr>
+      {% for status, b in summary.buckets.items %}<tr><td><span class="badge {{ status|status_class }}">{{ status }}</span></td><td class="num">{{ b.count }}</td><td class="num">{{ b.amount|money }}</td></tr>{% endfor %}
+    </table>
+    <h2>By channel</h2>
+    <table><tr><th>Channel</th><th class="num">Paid orders</th></tr>
+      {% for ch, n in channels.items %}<tr><td>{% if ch == "DEALER_ASSISTED" %}At counter (OTP){% else %}Farmer app{% endif %}</td><td class="num">{{ n }}</td></tr>
+      {% empty %}<tr><td colspan="2" class="muted">No paid orders.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div>
+    <h2>Products sold</h2>
+    <table><tr><th>Product</th><th>Unit</th><th class="num">Qty</th><th class="num">Amount</th></tr>
+      {% for name, unit, q, amt in by_product %}<tr><td>{{ name }}</td><td>{{ unit }}</td><td class="num">{{ q }}</td><td class="num">{{ amt|money }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">Nothing sold.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+<h2>Transactions</h2>
+<table>
+  <tr><th>Reference</th><th>Time</th><th>Order</th><th class="num">Amount</th><th>Status</th></tr>
+  {% for t in summary.transactions %}
+  <tr><td class="mono small">{{ t.txn_ref }}</td><td class="small">{{ t.created_at|dt|date:"H:i:s" }}</td>
+      <td>{% if t.order_id %}<a href="/dealer/orders/{{ t.order_id }}/">#{{ t.order_id }}</a>{% endif %}</td>
+      <td class="num">{{ t.amount|money }}</td><td><span class="badge {{ t.status|status_class }}">{{ t.status }}</span></td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">No transactions on this day.</td></tr>{% endfor %}
+</table>
+{% if rejected %}
+<h2>Rejected orders</h2>
+{% include "portal/dealer/_orders_table.html" with orders=rejected %}
+{% endif %}
+{% endblock %}
