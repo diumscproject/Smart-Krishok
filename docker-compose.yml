@@ -76,16 +76,25 @@ services:
       retries: 30
     restart: unless-stopped
 
-  # ---------------------------------------------------------------- placeholders
-  # admin-web:                      # Django portal — a thin client of the backend API
-  #   build: ./admin-web
-  #   environment:
-  #     API_BASE_URL: http://backend:8000
-  #   depends_on:
-  #     backend:
-  #       condition: service_healthy
-  #   ports:
-  #     - "0.0.0.0:8080:8080"
+  admin-web:                        # Django admin + dealer portal — a thin client of the backend API
+    build: ./admin-web
+    environment:
+      API_BASE_URL: http://backend:8000
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-smart-krishok-web-secret-change-me}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+      # Shows the "krishok's phone" demo page (reads the backend's SMS outbox). Demo only.
+      DEMO_SHOW_OTP: ${DEBUG_ENDPOINTS:-true}
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "0.0.0.0:8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
 
   ai-service:                       # crop disease detection + weather alerts (see ai-service/README.md)
     build: ./ai-service

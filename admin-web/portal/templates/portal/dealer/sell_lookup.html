@@ -1,0 +1,27 @@
+{% extends "portal/base.html" %}
+{% block title %}Sell to krishok{% endblock %}
+{% block content %}
+<h1>Sell to a krishok at the counter</h1>
+<p class="muted">For a krishok without a smartphone. Find him, build the order, then he reads out the one-time password sent to his own phone. Nothing is paid without it.</p>
+<form method="get" class="filters card">
+  <div style="flex:1"><label for="q">Phone, NID or card number</label><input id="q" name="q" value="{{ q }}" autofocus required minlength="4"></div>
+  <div><button type="submit">Find krishok</button></div>
+</form>
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+{% if results is not None %}
+<table>
+  <tr><th>Name</th><th>Phone</th><th>Zone</th><th>Card</th><th>Status</th><th></th></tr>
+  {% for r in results %}
+  <tr>
+    <td><strong>{{ r.name }}</strong>{% if r.name_bn %} · {{ r.name_bn }}{% endif %}<div>{% if r.has_smartphone %}<span class="badge">smartphone</span>{% else %}<span class="badge warn">feature phone</span>{% endif %}</div></td>
+    <td class="mono">{{ r.phone_masked }}</td>
+    <td>{{ r.zone_name }} {% if r.in_my_zone %}<span class="badge ok">my zone</span>{% else %}<span class="badge bad">other zone</span>{% endif %}</td>
+    <td class="mono small">{{ r.card_number|default:"—" }}</td>
+    <td><span class="badge {% if r.status == 'ACTIVE' %}ok{% else %}bad{% endif %}">{{ r.status }}</span></td>
+    <td>{% if r.in_my_zone %}<a class="btn" href="/dealer/sell/{{ r.farmer_id }}/">Build order</a>
+        {% else %}<span class="small muted">Cannot buy here: a krishok can only buy from a dealer in his own zone.</span>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="6" class="muted">No krishok found.</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

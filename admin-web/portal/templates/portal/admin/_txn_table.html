@@ -1,0 +1,17 @@
+{% load sk %}<table>
+  <tr><th>Reference</th><th>When</th><th>Type</th><th>Krishok</th><th>Dealer</th><th>Order</th><th class="num">Amount</th><th class="num">Card after</th><th>Status</th></tr>
+  {% for t in transactions %}
+  <tr>
+    <td class="mono small">{{ t.txn_ref }}</td>
+    <td class="small">{{ t.created_at|dt|date:"d M H:i" }}</td>
+    <td>{{ t.type }}</td>
+    <td>{% if t.farmer_id %}<a href="/admin/farmers/{{ t.farmer_id }}/">#{{ t.farmer_id }}</a>{% endif %}</td>
+    <td>{% if t.dealer_id %}#{{ t.dealer_id }}{% else %}—{% endif %}</td>
+    <td>{% if t.order_id %}#{{ t.order_id }}{% else %}—{% endif %}</td>
+    <td class="num">{{ t.amount|money }}</td>
+    <td class="num">{{ t.balance_after|money }}</td>
+    <td><span class="badge {{ t.status|status_class }}">{{ t.status }}</span>
+      {% if t.failure_code %}<div class="small"><code>{{ t.failure_code }}</code> {{ t.failure_reason }}</div>{% endif %}</td>
+  </tr>
+  {% empty %}<tr><td colspan="9" class="muted">No transactions.</td></tr>{% endfor %}
+</table>

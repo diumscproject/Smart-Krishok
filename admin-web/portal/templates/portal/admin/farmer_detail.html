@@ -1,0 +1,49 @@
+{% extends "portal/base.html" %}
+{% load sk %}
+{% block title %}{{ farmer.name }}{% endblock %}
+{% block content %}
+<h1>{{ farmer.name }} {% if farmer.name_bn %}<span class="muted">· {{ farmer.name_bn }}</span>{% endif %}
+  <span class="badge {{ farmer.status|status_class }}">{{ farmer.status }}</span></h1>
+<div class="grid2">
+  <div class="card">
+    <h2 style="margin-top:0">Profile</h2>
+    <p>Phone <span class="mono">{{ farmer.phone }}</span> · NID <span class="mono">{{ farmer.nid }}</span><br>
+      Zone <strong>{{ farmer.zone.name }}</strong> ({{ farmer.zone.district }}) · village {{ farmer.village|default:"—" }}</p>
+    <form method="post">
+      {% csrf_token %}<input type="hidden" name="action" value="update">
+      <div class="form-grid">
+        <div><label for="status">Status</label><select id="status" name="status">{% for s in statuses %}<option {% if farmer.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+        <div><label for="land_acres">Land (acres)</label><input id="land_acres" name="land_acres" value="{{ farmer.land_acres }}"></div>
+        <div><label for="crops">Crops</label><input id="crops" name="crops" value="{{ farmer.crops|join:', ' }}"></div>
+        <div><label for="village">Village</label><input id="village" name="village" value="{{ farmer.village|default:'' }}"></div>
+        <div><label class="check"><input type="checkbox" name="has_smartphone" value="1" {% if farmer.has_smartphone %}checked{% endif %}> Has a smartphone</label></div>
+      </div>
+      <p><button type="submit">Save profile</button></p>
+    </form>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Scheme card</h2>
+    {% if farmer.card %}
+    <p class="mono">{{ farmer.card.card_number }} <span class="badge {{ farmer.card.status|status_class }}">{{ farmer.card.status }}</span></p>
+    <table>
+      <tr><td>Balance</td><td class="num">{{ farmer.card.balance|money }}</td></tr>
+      <tr><td>Held (payment in progress)</td><td class="num">{{ farmer.card.held_amount|money }}</td></tr>
+      <tr><td><strong>Available</strong></td><td class="num"><strong>{{ farmer.card.available_balance|money }}</strong></td></tr>
+    </table>
+    <p class="small muted">Scheme-only card: no cash withdrawal.</p>
+    <div class="actions">
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="card"><input type="hidden" name="card_id" value="{{ farmer.card.id }}">
+        {% if farmer.card.status == "ACTIVE" %}<input type="hidden" name="card_status" value="BLOCKED"><button class="danger" type="submit">Block card</button>
+        {% else %}<input type="hidden" name="card_status" value="ACTIVE"><button type="submit">Unblock card</button>{% endif %}</form>
+      <form method="post" class="inline">{% csrf_token %}<input type="hidden" name="action" value="disburse"><input type="hidden" name="scheme_id" value="{{ farmer.card.scheme_id }}">
+        <button type="submit" class="secondary">Disburse subsidy to this card</button></form>
+    </div>
+    {% else %}<p class="muted">No card issued.</p>{% endif %}
+  </div>
+</div>
+<h2>Orders</h2>
+{% include "portal/admin/_orders_table.html" with orders=orders %}
+<h2>Transactions</h2>
+{% include "portal/admin/_txn_table.html" with transactions=transactions %}
+<p><a href="/admin/farmers/">← All krishok</a></p>
+{% endblock %}

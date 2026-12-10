@@ -1,0 +1,21 @@
+{% extends "portal/base.html" %}
+{% block title %}New scheme{% endblock %}
+{% block content %}
+<h1>New subsidy scheme</h1>
+<form method="post">
+  {% csrf_token %}
+  <div class="card"><div class="form-grid">
+    <div><label for="code">Code</label><input id="code" name="code" value="{{ form.code }}" placeholder="AMAN-2027" required></div>
+    <div><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" required></div>
+    <div><label for="season">Season</label><input id="season" name="season" value="{{ form.season }}" placeholder="Aman 2027" required></div>
+    <div><label for="start_date">Start date</label><input id="start_date" type="date" name="start_date" value="{{ form.start_date }}" required></div>
+    <div><label for="end_date">End date</label><input id="end_date" type="date" name="end_date" value="{{ form.end_date }}" required></div>
+    <div><label for="subsidy_amount">Fixed subsidy per krishok (BDT)</label><input id="subsidy_amount" name="subsidy_amount" value="{{ form.subsidy_amount }}" inputmode="decimal" required>
+      <div class="small muted">Same amount for every krishok. It cannot be changed after the scheme is created.</div></div>
+    <div><label for="status">Status</label><select id="status" name="status">{% for s in statuses %}<option {% if form.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  </div></div>
+  <h2>Approved products and per-season limits</h2>
+  {% include "portal/admin/_scheme_products.html" %}
+  <p><button type="submit">Create scheme</button> <a href="/admin/schemes/">Cancel</a></p>
+</form>
+{% endblock %}
